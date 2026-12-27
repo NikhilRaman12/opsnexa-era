@@ -1,0 +1,13 @@
+{
+  "name": "opsnexa-era-e2e-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Real-browser Playwright E2E test suite for OpsNexa Era frontend",
+  "scripts": {
+    "test:e2e": "node test_frontend_e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

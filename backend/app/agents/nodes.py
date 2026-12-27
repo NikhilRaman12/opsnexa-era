@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.agents.llm_client import gemini_client
 from app.agents.state import AGENT_ORDER, IncidentWorkflowState
 from app.core.config import get_settings
+from app.core.sanitization import sanitize_text
 from app.db.models import (
     AgentExecution,
     AgentFinding,
@@ -444,7 +445,8 @@ def run_diagnostic_intelligence(db: Session, state: IncidentWorkflowState) -> In
             if any(tok in line.lower() for tok in ("error", "exception", "timeout", "500", "502", "503", "504", "401", "lock", "oom", "traceback"))
         ][:5]
         for i, line in enumerate(err_lines, start=1):
-            evidence.append(f"log_line_{i}:{line[:120]}")
+            clean_line, _ = sanitize_text(line)
+            evidence.append(f"log_line_{i}:{clean_line[:120]}")
     else:
         evidence.append("honesty_note:no_raw_logs_supplied_analysis_limited_to_report_text")
 

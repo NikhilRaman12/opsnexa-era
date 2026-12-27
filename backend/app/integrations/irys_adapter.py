@@ -157,6 +157,8 @@ class IRYSStatefulAdapter:
     ) -> BlackboardEntry:
         """Append a typed, sanitized, hash-chained entry to the Stateful Blackboard."""
         sanitized, redaction_rules = sanitize_payload(payload)
+        sanitized_refs, ref_rules = sanitize_payload(evidence_refs or [])
+        all_rules = sorted(set(redaction_rules) | set(ref_rules))
         last_seq, prev_hash = self._latest_blackboard_head(db, incident_id)
         seq = last_seq + 1
         content_hash = compute_entry_hash(prev_hash, seq, entry_type, source_agent, sanitized)
@@ -167,14 +169,14 @@ class IRYSStatefulAdapter:
             entry_type=entry_type,
             source_agent=source_agent,
             parent_entry_ids=parent_entry_ids or [],
-            evidence_refs=evidence_refs or [],
+            evidence_refs=sanitized_refs,
             confidence=confidence,
             payload=sanitized,
             content_hash=content_hash,
             prev_hash=prev_hash,
             persistence_mode=self.mode,
             irys_tx_id=None,
-            sanitization_applied=redaction_rules,
+            sanitization_applied=all_rules,
         )
         db.add(entry)
         db.flush()

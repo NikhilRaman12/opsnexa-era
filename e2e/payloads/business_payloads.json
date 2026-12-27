@@ -1,0 +1,218 @@
+{
+  "metadata": {
+    "suite": "OpsNexa Era End-to-End Business Payload Catalog",
+    "version": "1.0.0",
+    "note": "All payloads, tokens, credentials, and emails below are 100% synthetic test fixtures."
+  },
+  "auth_users": {
+    "admin": { "email": "admin@opsnexa.local", "password": "Admin@1234", "role": "Administrator" },
+    "manager": { "email": "manager@opsnexa.local", "password": "Manager@1234", "role": "Operations Manager" },
+    "engineer": { "email": "engineer@opsnexa.local", "password": "Engineer@1234", "role": "Operations Engineer" },
+    "developer": { "email": "developer@opsnexa.local", "password": "Dev@1234", "role": "Developer" },
+    "reporter": { "email": "reporter@opsnexa.local", "password": "Reporter@1234", "role": "Incident Reporter" }
+  },
+  "valid_incident_payloads": [
+    {
+      "case_id": "BP-01",
+      "description": "Yield Analytics HTTP 500 DB pool exhaustion (Tier-1 critical)",
+      "payload": {
+        "title": "Yield Analytics summary API returning HTTP 500",
+        "description": "Enterprise portfolio managers receive HTTP 500 errors when opening /src/api/dashboard/summary during peak market close.",
+        "raw_logs": "2026-12-27T10:15:02Z ERROR [yield-analytics] GET /src/api/dashboard/summary status=500 sqlalchemy.exc.TimeoutError: QueuePool limit of size 10 overflow 20 reached, connection timed out",
+        "source": "datadog_webhook",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "Yield Analytics",
+        "resolver_group": "Yield Analytics Backend",
+        "priority_in": ["P1", "P2"],
+        "workflow_status": "Completed",
+        "completed_agents": 9,
+        "logs_supplied": true
+      }
+    },
+    {
+      "case_id": "BP-02",
+      "description": "Data Pipeline Monitor Kafka consumer lag & ETL freshness SLA miss",
+      "payload": {
+        "title": "Data Pipeline Monitor Kafka ingestion lag exceeding SLA",
+        "description": "The streaming ETL pipeline under /pipelines/ingest/orders is falling 45 minutes behind freshness SLA with repeated consumer rebalance timeouts.",
+        "raw_logs": "ERROR [data-pipeline-monitor] /pipelines/ingest/orders KafkaTimeoutError: Failed to update metadata after 60000 ms; consumer_lag=184220",
+        "source": "prometheus_alert",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "Data Pipeline Monitor",
+        "resolver_group": "Data Platform & Pipelines",
+        "priority_in": ["P1", "P2", "P3"],
+        "workflow_status": "Completed",
+        "completed_agents": 9,
+        "logs_supplied": true
+      }
+    },
+    {
+      "case_id": "BP-03",
+      "description": "Customer Portal billing checkout failure",
+      "payload": {
+        "title": "Customer Portal billing invoice export returning 502",
+        "description": "Multiple enterprise tenants cannot download PDF invoices from /portal/billing/export and see HTTP 502 Bad Gateway responses.",
+        "raw_logs": "WARN [customer-portal] POST /portal/billing/export upstream=billing-worker status=502 latency_ms=15012",
+        "source": "pagerduty",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "Customer Portal",
+        "resolver_group": "Customer Experience Engineering",
+        "priority_in": ["P1", "P2", "P3"],
+        "workflow_status": "Completed",
+        "completed_agents": 9,
+        "logs_supplied": true
+      }
+    },
+    {
+      "case_id": "BP-04",
+      "description": "API Gateway TLS / 503 upstream routing surge",
+      "payload": {
+        "title": "API Gateway edge routing emitting HTTP 503 spike",
+        "description": "Global edge nodes report elevated HTTP 503 errors on /gateway/routing/v2/dispatch following upstream health check flapping.",
+        "raw_logs": "CRITICAL [api-gateway] /gateway/routing/v2/dispatch status=503 envoy_flags=UH upstream_reset_before_response_started",
+        "source": "cloudwatch",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "API Gateway",
+        "resolver_group": "Platform SRE / API Gateway",
+        "priority_in": ["P1", "P2"],
+        "workflow_status": "Completed",
+        "completed_agents": 9,
+        "logs_supplied": true
+      }
+    },
+    {
+      "case_id": "BP-05",
+      "description": "Cloud Deployment Manager Kubernetes controller reconciliation failure",
+      "payload": {
+        "title": "Cloud Deployment Manager k8s controller CrashLoopBackOff",
+        "description": "Rollout controller under /deployer/k8s-controller/reconcile fails to sync staging helm releases due to CRD schema mismatch.",
+        "raw_logs": "ERROR [cloud-deployment-manager] /deployer/k8s-controller/reconcile CrashLoopBackOff: failed to decode HelmRelease spec.values",
+        "source": "kubernetes_events",
+        "environment": "staging",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "Cloud Deployment Manager",
+        "resolver_group": "Cloud Deployment & Infra",
+        "priority_in": ["P2", "P3", "P4"],
+        "workflow_status": "Completed",
+        "completed_agents": 9,
+        "logs_supplied": true
+      }
+    },
+    {
+      "case_id": "BP-06",
+      "description": "Incident submitted with NO raw logs (must honestly report logs_supplied=false)",
+      "payload": {
+        "title": "Yield Analytics slow chart rendering reported by support",
+        "description": "Support reported that the Yield Analytics web chart page feels slow for two customers this morning. No stack trace or log bundle attached.",
+        "raw_logs": "",
+        "source": "manual",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "application_name": "Yield Analytics",
+        "logs_supplied": false,
+        "workflow_status_in": ["Completed", "Awaiting_Approval"]
+      }
+    },
+    {
+      "case_id": "BP-07",
+      "description": "Secret-bearing production log payload (redaction gate MUST scrub secrets before checkpoint/blackboard)",
+      "payload": {
+        "title": "Customer Portal auth middleware JWT verification failure",
+        "description": "Auth requests on /portal/auth/callback fail when rotating signing secrets.",
+        "raw_logs": "ERROR db=postgres://svc_user:TopSecretPass99!@db.internal:5432/portal api_key=demo_secret_key_9876543210ABCDEF Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.dummy.sig contact oncall@customer.example.com HTTP 401",
+        "source": "siem_alert",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "forbidden_in_blackboard": [
+        "TopSecretPass99!",
+        "demo_secret_key_9876543210ABCDEF",
+        "eyJhbGciOiJIUzI1NiJ9.dummy.sig",
+        "oncall@customer.example.com"
+      ]
+    },
+    {
+      "case_id": "BP-08",
+      "description": "Unowned experimental canary path (must NOT arbitrarily assign developer; must trigger human approval)",
+      "payload": {
+        "title": "Cloud Deployment Manager experimental canary queue stalled",
+        "description": "New experimental canary queue job under /deployer/experimental-canary/worker is stuck with zero active consumers and no CODEOWNERS maintainer.",
+        "raw_logs": "ERROR [cloud-deployment-manager] /deployer/experimental-canary/worker stalled jobs=42 HTTP 500",
+        "source": "prometheus_alert",
+        "environment": "production",
+        "auto_investigate": true
+      },
+      "expect": {
+        "ownership_uncertain": true,
+        "requires_human_approval": true,
+        "approval_status": "Pending",
+        "workflow_status": "Awaiting_Approval",
+        "assigned_developer_name": null
+      }
+    }
+  ],
+  "duplicate_correlation_pair": {
+    "description": "Two identical-signature production alerts within 24h must correlate into a cluster and suppress duplicate ticket creation",
+    "first": {
+      "title": "API Gateway rate limiter Redis timeout HTTP 503",
+      "description": "Primary alert: /gateway/ratelimit/check returning HTTP 503 due to Redis connection timeout.",
+      "raw_logs": "ERROR [api-gateway] /gateway/ratelimit/check HTTP 503 RedisTimeoutError pool=ratelimit-main",
+      "source": "prometheus_alert",
+      "environment": "production",
+      "auto_investigate": true
+    },
+    "second": {
+      "title": "API Gateway rate limiter Redis timeout HTTP 503",
+      "description": "Follow-up alert 30s later: /gateway/ratelimit/check returning HTTP 503 due to Redis connection timeout.",
+      "raw_logs": "ERROR [api-gateway] /gateway/ratelimit/check HTTP 503 RedisTimeoutError pool=ratelimit-main",
+      "source": "prometheus_alert",
+      "environment": "production",
+      "auto_investigate": true
+    }
+  },
+  "invalid_incident_payloads": [
+    { "case_id": "INV-01", "reason": "Title too short (< 3 chars)", "payload": { "title": "ab", "description": "Valid description text" } },
+    { "case_id": "INV-02", "reason": "Description too short (< 5 chars)", "payload": { "title": "Valid Title", "description": "tiny" } },
+    { "case_id": "INV-03", "reason": "Missing required fields", "payload": {} },
+    { "case_id": "INV-04", "reason": "Title exceeds max length (250)", "payload": { "title": "X", "repeat_title": 260, "description": "Valid description" } }
+  ],
+  "knowledge_queries": [
+    { "query": "Yield Analytics HTTP 500 connection pool", "expect_ref_code": "HIST-1042" },
+    { "query": "API Gateway 502 503 upstream timeout", "min_matches": 1 },
+    { "query": "Kubernetes CrashLoopBackOff deployment rollout", "min_matches": 1 },
+    { "query": "Data Pipeline Monitor Kafka ETL lag", "min_matches": 1 }
+  ],
+  "ticket_status_transitions": ["In Progress", "Escalated", "Resolved", "Closed"],
+  "sla_update_cases": [
+    {
+      "priority": "P1",
+      "payload": { "response_minutes": 10, "resolution_minutes": 90, "escalation_minutes": 20, "auto_escalate": true }
+    },
+    {
+      "priority": "P2",
+      "payload": { "response_minutes": 30, "resolution_minutes": 240, "escalation_minutes": 60, "auto_escalate": true }
+    }
+  ],
+  "invalid_sla_payloads": [
+    { "response_minutes": 0, "resolution_minutes": 60, "escalation_minutes": 15, "auto_escalate": true },
+    { "response_minutes": 10, "resolution_minutes": 2, "escalation_minutes": 15, "auto_escalate": true },
+    { "response_minutes": 10, "resolution_minutes": 60, "escalation_minutes": 0, "auto_escalate": true }
+  ]
+}
+
